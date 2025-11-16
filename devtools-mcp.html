@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTools MCP 介绍 - Chrome DevTools MCP Workshop</title>
+    <style>
+        /* 这是整个网页的基础样式设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #202124;
+            background-color: #ffffff;
+        }
+
+        /* 顶部导航栏的样式 */
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 500;
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #5f6368;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4285f4;
+        }
+
+        /* 主要内容区域 */
+        .content {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            font-size: 48px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* 页面顶部横幅 */
+        .page-header-banner {
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(135deg, rgba(26,35,126,0.9), rgba(66,133,244,0.9)),
+                        url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1400&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 60px;
+            border-radius: 0 0 16px 16px;
+            padding: 40px;
+        }
+
+        .page-header-banner h1 {
+            color: white;
+            font-size: 56px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+
+        .page-header-banner .subtitle {
+            color: rgba(255,255,255,0.95);
+            font-size: 24px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Google 彩色文字效果 */
+        .google-colors {
+            background: linear-gradient(90deg, 
+                #4285f4 0%, 
+                #ea4335 25%, 
+                #fbbc04 50%, 
+                #34a853 75%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 20px;
+            color: #5f6368;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        /* 内容区块 */
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section h2 {
+            font-size: 32px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4285f4;
+        }
+
+        .section p {
+            font-size: 18px;
+            color: #5f6368;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* 特色框 */
+        .highlight-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4285f4;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .highlight-box:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateX(4px);
+        }
+
+        /* 特色框背景装饰 */
+        .highlight-box::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -5%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(66,133,244,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        /* 不同步骤使用不同颜色 */
+        .highlight-box:nth-of-type(2)::before {
+            background: radial-gradient(circle, rgba(52,168,83,0.1) 0%, transparent 70%);
+        }
+
+        .highlight-box:nth-of-type(3)::before {
+            background: radial-gradient(circle, rgba(251,188,4,0.1) 0%, transparent 70%);
+        }
+
+        .highlight-box h3 {
+            font-size: 24px;
+            color: #202124;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .highlight-box p {
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 代码框容器 */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        /* 代码框样式 */
+        .code-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 20px;
+            padding-right: 60px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #202124;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        /* 复制按钮样式 */
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: transparent;
+            color: #9aa0a6;
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .copy-btn:hover {
+            color: #5f6368;
+            background-color: rgba(95,99,104,0.08);
+            transform: scale(1.1);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 复制成功提示 */
+        .copy-btn.copied {
+            color: #34a853;
+            background-color: rgba(52,168,83,0.1);
+        }
+
+        /* 工具网格 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .tool-card {
+            background: #ffffff;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 工具卡片背景图 */
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.06;
+            z-index: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tool-card:hover::before {
+            opacity: 0.1;
+        }
+
+        /* 页面管理 */
+        .tool-card:nth-child(1)::before {
+            background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&auto=format&fit=crop');
+        }
+
+        /* 页面交互 */
+        .tool-card:nth-child(2)::before {
+            background-image: url('https://images.unsplash.com/photo-1551650975-87deedd944c3?w=400&auto=format&fit=crop');
+        }
+
+        /* 快照截图 */
+        .tool-card:nth-child(3)::before {
+            background-image: url('https://images.unsplash.com/photo-1516321497487-e288fb19713f?w=400&auto=format&fit=crop');
+        }
+
+        /* 调试工具 */
+        .tool-card:nth-child(4)::before {
+            background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&auto=format&fit=crop');
+        }
+
+        /* 性能分析 */
+        .tool-card:nth-child(5)::before {
+            background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&auto=format&fit=crop');
+        }
+
+        /* 脚本执行 */
+        .tool-card:nth-child(6)::before {
+            background-image: url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&auto=format&fit=crop');
+        }
+
+        .tool-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .tool-card h4 {
+            font-size: 18px;
+            color: #202124;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tool-card p {
+            font-size: 14px;
+            color: #5f6368;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 列表样式 */
+        ul {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            font-size: 18px;
+            color: #5f6368;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: #f8f9fa;
+            padding: 40px;
+            text-align: center;
+            color: #5f6368;
+            margin-top: 80px;
+        }
+
+        footer a {
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            /* 导航栏适配 */
+            nav {
+                flex-direction: column;
+                padding: 15px 20px;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            /* 内容区域适配 */
+            .content {
+                margin: 40px auto;
+                padding: 0 20px;
+            }
+
+            /* 标题适配 */
+            .page-title {
+                font-size: 28px;
+                line-height: 1.3;
+            }
+
+            .page-subtitle {
+                font-size: 16px;
+            }
+
+            /* 区块适配 */
+            .section h2 {
+                font-size: 24px;
+            }
+
+            .section p {
+                font-size: 16px;
+            }
+
+            /* 列表适配 */
+            ul {
+                padding-left: 25px;
+            }
+
+            li {
+                font-size: 16px;
+            }
+
+            /* 特色框适配 */
+            .highlight-box {
+                padding: 20px;
+            }
+
+            .highlight-box h3 {
+                font-size: 20px;
+            }
+
+            /* 代码框适配 */
+            .code-box {
+                padding: 15px;
+                padding-right: 50px;
+                font-size: 12px;
+            }
+
+            /* 复制按钮适配 */
+            .copy-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+                top: 8px;
+                right: 8px;
+            }
+
+            /* 工具网格适配 */
+            .tools-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .tool-card {
+                padding: 15px;
+            }
+
+            .tool-card h4 {
+                font-size: 16px;
+            }
+
+            .tool-card p {
+                font-size: 13px;
+            }
+
+            /* 页面横幅适配 */
+            .page-header-banner {
+                height: 250px;
+                border-radius: 0;
+                padding: 20px;
+            }
+
+            .page-header-banner h1 {
+                font-size: 28px;
+            }
+
+            .page-header-banner .subtitle {
+                font-size: 16px;
+            }
+
+            /* 页脚适配 */
+            footer {
+                padding: 30px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">DevFest Workshop</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="gdg-devfest.html">GDG & DevFest</a></li>
+                <li><a href="devtools-mcp.html">DevTools MCP</a></li>
+                <li><a href="about-me.html">关于我</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 页面横幅 -->
+    <div class="page-header-banner">
+        <h1><span class="google-colors">Chrome DevTools MCP</span></h1>
+        <p class="subtitle">让 AI 助手掌控你的浏览器</p>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="content">
+
+        <!-- 什么是 MCP -->
+        <section class="section">
+            <h2>什么是 MCP？</h2>
+            <p>
+                <strong>MCP（Model Context Protocol）</strong>是一个开放的标准协议，
+                由 Anthropic 公司开发。它的目标是让 AI 助手能够安全、标准化地与外部工具和数据源进行交互。
+            </p>
+            <p>
+                简单来说，MCP 就像是一座桥梁，连接了 AI 的"大脑"和现实世界的工具。
+                通过 MCP，AI 不再只是一个聊天机器人，而是可以真正帮你做事情的助手。
+            </p>
+
+            <div class="highlight-box">
+                <h3>🔑 MCP 的核心价值</h3>
+                <p><strong>标准化：</strong>统一的接口，让不同的工具可以轻松接入</p>
+                <p><strong>安全性：</strong>内置权限控制，保护用户数据和隐私</p>
+                <p><strong>可扩展：</strong>开发者可以轻松创建新的 MCP 服务器</p>
+                <p><strong>互操作：</strong>不同的 AI 助手都可以使用相同的 MCP 工具</p>
+            </div>
+        </section>
+
+        <!-- Chrome DevTools MCP Server -->
+        <section class="section">
+            <h2>Chrome DevTools MCP Server</h2>
+            <p>
+                <strong>Chrome DevTools MCP Server</strong>是一个专门为 Chrome 浏览器开发工具设计的 MCP 服务器。
+                它让 AI 助手可以直接操作浏览器，就像一个真实的开发者一样。
+            </p>
+            <p>
+                想象一下：你只需要告诉 AI "帮我测试这个网站的登录功能"，AI 就会自动打开浏览器、
+                填写表单、点击按钮、检查结果，并告诉你是否有问题。这就是 DevTools MCP 的魔力！
+            </p>
+        </section>
+
+        <!-- 26 个强大工具 -->
+        <section class="section">
+            <h2>26 个强大工具</h2>
+            <p>
+                Chrome DevTools MCP Server 提供了 26 个不同的工具，涵盖了 Web 开发和测试的各个方面：
+            </p>
+
+            <div class="tools-grid">
+                <!-- 页面管理 -->
+                <div class="tool-card">
+                    <h4>📄 页面管理</h4>
+                    <p>创建、关闭、切换页面，导航到不同的网址</p>
+                </div>
+
+                <!-- 页面交互 -->
+                <div class="tool-card">
+                    <h4>🖱️ 页面交互</h4>
+                    <p>点击、填写表单、拖拽、悬停、按键</p>
+                </div>
+
+                <!-- 快照和截图 -->
+                <div class="tool-card">
+                    <h4>📸 快照截图</h4>
+                    <p>拍摄页面截图和文字快照，记录页面状态</p>
+                </div>
+
+                <!-- 调试工具 -->
+                <div class="tool-card">
+                    <h4>🔍 调试工具</h4>
+                    <p>查看控制台消息、网络请求、调试信息</p>
+                </div>
+
+                <!-- 性能分析 -->
+                <div class="tool-card">
+                    <h4>⚡ 性能分析</h4>
+                    <p>记录和分析页面性能，优化加载速度</p>
+                </div>
+
+                <!-- 脚本执行 -->
+                <div class="tool-card">
+                    <h4>💻 脚本执行</h4>
+                    <p>在页面中执行 JavaScript 代码</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 实际应用场景 -->
+        <section class="section">
+            <h2>实际应用场景</h2>
+            <ul>
+                <li>
+                    <strong>🧪 自动化测试：</strong>
+                    让 AI 自动测试网站的各种功能，发现潜在的 bug
+                </li>
+                <li>
+                    <strong>📊 性能监控：</strong>
+                    自动分析网页性能，生成优化建议
+                </li>
+                <li>
+                    <strong>🎨 UI 检查：</strong>
+                    自动截图对比，检测界面变化
+                </li>
+                <li>
+                    <strong>📝 数据采集：</strong>
+                    从网页中自动提取和整理信息
+                </li>
+                <li>
+                    <strong>🔄 回归测试：</strong>
+                    每次更新后自动验证功能是否正常
+                </li>
+                <li>
+                    <strong>🐛 Bug 复现：</strong>
+                    让 AI 帮你重现和调试复杂的 bug
+                </li>
+            </ul>
+        </section>
+
+        <!-- 如何使用 -->
+        <section class="section">
+            <h2>如何使用？</h2>
+            <p>
+                使用 Chrome DevTools MCP Server 非常简单，只需要三步：
+            </p>
+
+            <div class="highlight-box">
+                <h3>步骤 1：安装配置</h3>
+                <p>在你的 AI 助手（如 Cursor）中配置 MCP 服务器</p>
+                <div class="code-container">
+                    <button class="copy-btn" onclick="copyCode(this)" title="复制代码">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <path d="M3 10.5V3.5C3 2.67157 3.67157 2 4.5 2H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </button>
+                    <div class="code-box">{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx -y chrome-devtools-mcp@latest"
+    }
+  }
+}</div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>步骤 2：设置白名单</h3>
+                <p>将工具添加到白名单，允许 AI 自动使用</p>
+                <div class="code-container">
+                    <button class="copy-btn" onclick="copyCode(this)" title="复制代码">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <path d="M3 10.5V3.5C3 2.67157 3.67157 2 4.5 2H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </button>
+                    <div class="code-box">chrome-devtools:*</div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3>步骤 3：开始使用</h3>
+                <p>直接用自然语言告诉 AI 你想做什么，它会自动调用相应的工具</p>
+                <div class="code-container">
+                    <button class="copy-btn" onclick="copyCode(this)" title="复制代码">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            <path d="M3 10.5V3.5C3 2.67157 3.67157 2 4.5 2H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </button>
+                    <div class="code-box">"帮我打开 google.com 并截个图"
+"测试这个网站的搜索功能"
+"分析这个页面的加载性能"</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 为什么重要 -->
+        <section class="section">
+            <h2>为什么这很重要？</h2>
+            <p>
+                Chrome DevTools MCP Server 代表了 AI 辅助开发的未来方向：
+            </p>
+            <ul>
+                <li>
+                    <strong>🚀 提升效率：</strong>
+                    原本需要手动操作的重复性工作，现在可以让 AI 自动完成
+                </li>
+                <li>
+                    <strong>🎯 降低门槛：</strong>
+                    即使是编程新手，也能通过自然语言让 AI 帮忙测试和调试
+                </li>
+                <li>
+                    <strong>🔬 更好的测试：</strong>
+                    AI 可以更全面、更细致地测试网站，发现人类容易忽略的问题
+                </li>
+                <li>
+                    <strong>💡 激发创新：</strong>
+                    开发者可以把更多精力放在创造性工作上，而不是重复性任务
+                </li>
+            </ul>
+
+            <p style="margin-top: 30px;">
+                这不仅仅是一个工具，而是一种全新的开发方式。
+                它展示了 AI 如何从"聊天助手"进化为"行动助手"，真正成为开发者的得力伙伴。
+            </p>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2024 Google DevFest Workshop | 讲师：Parhat</p>
+        <p>联系方式：<a href="mailto:Parhatjn@outlook.com">Parhatjn@outlook.com</a></p>
+    </footer>
+
+    <!-- 复制功能的 JavaScript 代码 -->
+    <script>
+        // 复制代码框内容的函数
+        function copyCode(button) {
+            // 找到按钮旁边的代码框（跳过 SVG 元素）
+            const codeBox = button.nextElementSibling;
+            // 获取代码框的文本内容
+            const code = codeBox.textContent.trim();
+            
+            // 保存原始图标
+            const originalIcon = button.innerHTML;
+            
+            // 使用现代的 Clipboard API 复制文本
+            navigator.clipboard.writeText(code).then(function() {
+                // 复制成功后的提示 - 显示对号图标
+                button.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8L6.5 11.5L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                button.classList.add('copied');
+                button.title = '已复制！';
+                
+                // 2秒后恢复按钮原状
+                setTimeout(function() {
+                    button.innerHTML = originalIcon;
+                    button.classList.remove('copied');
+                    button.title = '复制代码';
+                }, 2000);
+            }).catch(function(err) {
+                // 如果 Clipboard API 不可用，使用传统方法
+                const textArea = document.createElement('textarea');
+                textArea.value = code;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8L6.5 11.5L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    button.classList.add('copied');
+                    button.title = '已复制！';
+                    
+                    setTimeout(function() {
+                        button.innerHTML = originalIcon;
+                        button.classList.remove('copied');
+                        button.title = '复制代码';
+                    }, 2000);
+                } catch (err) {
+                    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+                    button.title = '复制失败';
+                    setTimeout(function() {
+                        button.innerHTML = originalIcon;
+                        button.title = '复制代码';
+                    }, 2000);
+                }
+                
+                document.body.removeChild(textArea);
+            });
+        }
+    </script>
+</body>
+</html>
+

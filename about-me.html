@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 - Parhat</title>
+    <style>
+        /* 这是整个网页的基础样式设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #202124;
+            background-color: #ffffff;
+        }
+
+        /* 顶部导航栏的样式 */
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 500;
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #5f6368;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4285f4;
+        }
+
+        /* 主要内容区域 */
+        .content {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        /* 个人简介卡片 */
+        .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+            margin: 0 auto 60px;
+            max-width: 400px;
+            width: 400px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: white;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .profile-card h1 {
+            font-size: 36px;
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .profile-card .title {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .profile-card .contact {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .profile-card .contact a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            transition: border-color 0.3s;
+        }
+
+        .profile-card .contact a:hover {
+            border-bottom-color: white;
+        }
+
+        /* 内容区块 */
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section h2 {
+            font-size: 32px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4285f4;
+        }
+
+        .section p {
+            font-size: 18px;
+            color: #5f6368;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* 特色框 */
+        .highlight-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .highlight-box:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+            transform: translateX(4px);
+        }
+
+        /* 特色框背景装饰 */
+        .highlight-box::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -5%;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        /* 不同特色框使用不同颜色 */
+        .highlight-box:nth-of-type(2)::before {
+            background: radial-gradient(circle, rgba(118, 75, 162, 0.1) 0%, transparent 70%);
+        }
+
+        .highlight-box:nth-of-type(3)::before {
+            background: radial-gradient(circle, rgba(66, 133, 244, 0.1) 0%, transparent 70%);
+        }
+
+        .highlight-box h3 {
+            font-size: 24px;
+            color: #202124;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .highlight-box p {
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 技能标签 */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 技能标签悬停效果 */
+        .skill-tag:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 技能标签光泽效果 */
+        .skill-tag::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .skill-tag:hover::before {
+            left: 100%;
+        }
+
+        /* 列表样式 */
+        ul {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            font-size: 18px;
+            color: #5f6368;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* 联系卡片 */
+        .contact-card {
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+        }
+
+        .contact-card h2 {
+            color: white;
+            border: none;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .contact-card p {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .contact-button {
+            display: inline-block;
+            background-color: white;
+            color: #4285f4;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .contact-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: #f8f9fa;
+            padding: 40px;
+            text-align: center;
+            color: #5f6368;
+            margin-top: 80px;
+        }
+
+        footer a {
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            /* 导航栏适配 */
+            nav {
+                flex-direction: column;
+                padding: 15px 20px;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            /* 内容区域适配 */
+            .content {
+                margin: 40px auto;
+                padding: 0 20px;
+            }
+
+            /* 个人卡片适配 */
+            .profile-card {
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                min-height: 300px;
+                padding: 30px 20px;
+            }
+
+            .profile-avatar {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+                margin-bottom: 15px;
+            }
+
+            .profile-card h1 {
+                font-size: 28px;
+            }
+
+            .profile-card .title {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+
+            .profile-card .contact {
+                font-size: 14px;
+            }
+
+            /* 区块适配 */
+            .section h2 {
+                font-size: 24px;
+            }
+
+            .section p {
+                font-size: 16px;
+            }
+
+            /* 列表适配 */
+            ul {
+                padding-left: 25px;
+            }
+
+            li {
+                font-size: 16px;
+            }
+
+            /* 特色框适配 */
+            .highlight-box {
+                padding: 20px;
+            }
+
+            .highlight-box h3 {
+                font-size: 20px;
+            }
+
+            /* 技能标签适配 */
+            .skills {
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .skill-tag {
+                font-size: 14px;
+                padding: 10px 18px;
+            }
+
+            /* 联系卡片适配 */
+            .contact-card {
+                padding: 30px 20px;
+            }
+
+            .contact-card h2 {
+                font-size: 24px;
+            }
+
+            .contact-card p {
+                font-size: 16px;
+                margin-bottom: 20px;
+            }
+
+            .contact-button {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+
+            /* 页脚适配 */
+            footer {
+                padding: 30px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">DevFest Workshop</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="gdg-devfest.html">GDG & DevFest</a></li>
+                <li><a href="devtools-mcp.html">DevTools MCP</a></li>
+                <li><a href="about-me.html">关于我</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="content">
+        <!-- 个人简介卡片 -->
+        <div class="profile-card">
+            <div class="profile-avatar">👨‍💻</div>
+            <h1>Parhat</h1>
+            <p class="title">海外解决方案工程师</p>
+            <p class="contact">
+                📧 <a href="mailto:Parhatjn@outlook.com">Parhatjn@outlook.com</a>
+            </p>
+        </div>
+
+        <!-- 自我介绍 -->
+        <section class="section">
+            <h2>👋 你好，我是 Parhat</h2>
+            <p>
+                我是一名<strong>海外解决方案工程师</strong>，专注于为全球客户提供技术解决方案和支持。
+                我的工作让我有机会接触到各种前沿技术，并帮助不同地区的开发者和企业解决技术挑战。
+            </p>
+            <p>
+                作为一名技术爱好者，我对 <strong>AI 编程</strong>充满热情。我相信 AI 正在改变软件开发的方式，
+                让编程变得更加高效和有趣。这也是为什么我选择在 DevFest 上分享 Chrome DevTools MCP 这个主题——
+                它完美地展示了 AI 如何赋能开发者。
+            </p>
+        </section>
+
+        <!-- 我的专长 -->
+        <section class="section">
+            <h2>💼 我的专长</h2>
+            
+            <div class="highlight-box">
+                <h3>🌍 海外解决方案工程</h3>
+                <p>
+                    帮助全球客户设计和实施技术解决方案，提供技术咨询和支持。
+                    我擅长理解不同市场的需求，并提供本地化的技术方案。
+                </p>
+            </div>
+
+            <div class="highlight-box">
+                <h3>🤖 AI 编程</h3>
+                <p>
+                    探索 AI 在软件开发中的应用，包括 AI 辅助编程、自动化测试、代码生成等。
+                    我热衷于研究如何让 AI 成为开发者的最佳伙伴。
+                </p>
+            </div>
+
+            <div class="highlight-box">
+                <h3>🎓 技术分享</h3>
+                <p>
+                    积极参与技术社区，分享知识和经验。我相信知识的价值在于传播，
+                    通过分享可以帮助更多人成长，同时也能从社区中学到更多。
+                </p>
+            </div>
+        </section>
+
+        <!-- 技能标签 -->
+        <section class="section">
+            <h2>🛠️ 技能与兴趣</h2>
+            <div class="skills">
+                <span class="skill-tag">AI 编程</span>
+                <span class="skill-tag">解决方案架构</span>
+                <span class="skill-tag">Web 开发</span>
+                <span class="skill-tag">自动化测试</span>
+                <span class="skill-tag">技术咨询</span>
+                <span class="skill-tag">DevOps</span>
+                <span class="skill-tag">云计算</span>
+                <span class="skill-tag">MCP 协议</span>
+            </div>
+        </section>
+
+        <!-- 为什么做这个 Workshop -->
+        <section class="section">
+            <h2>🎯 为什么做这个 Workshop？</h2>
+            <p>
+                当我第一次了解到 Chrome DevTools MCP Server 时，我立刻意识到这是一个改变游戏规则的工具。
+                它不仅展示了 AI 的强大能力，更重要的是，它让我们看到了未来开发方式的可能性。
+            </p>
+            <p>
+                我希望通过这个 Workshop，能够：
+            </p>
+            <ul>
+                <li>
+                    <strong>启发思考：</strong>
+                    让大家思考 AI 如何改变我们的工作方式
+                </li>
+                <li>
+                    <strong>实践学习：</strong>
+                    通过动手实践，真正掌握这个强大的工具
+                </li>
+                <li>
+                    <strong>激发创新：</strong>
+                    鼓励大家探索 AI 在开发中的更多可能性
+                </li>
+                <li>
+                    <strong>建立连接：</strong>
+                    与志同道合的开发者交流，共同成长
+                </li>
+            </ul>
+        </section>
+
+        <!-- 我的理念 -->
+        <section class="section">
+            <h2>💡 我的理念</h2>
+            <p>
+                我相信技术的目的是让生活更美好。作为工程师，我们不仅要追求技术的先进性，
+                更要关注技术如何真正帮助人们解决问题。
+            </p>
+            <p>
+                AI 编程不是要取代开发者，而是要让开发者变得更强大。通过 AI 的帮助，
+                我们可以把更多精力放在创造性工作上，而不是重复性的任务。
+                这就是我热爱 AI 编程的原因——它让编程变得更加人性化和高效。
+            </p>
+        </section>
+
+        <!-- 联系我 -->
+        <div class="contact-card">
+            <h2>📬 联系我</h2>
+            <p>
+                如果你对 AI 编程、DevTools MCP 或者技术分享感兴趣，<br>
+                欢迎随时与我交流！
+            </p>
+            <a href="mailto:Parhatjn@outlook.com" class="contact-button">发送邮件</a>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2024 Google DevFest Workshop | 讲师：Parhat</p>
+        <p>联系方式：<a href="mailto:Parhatjn@outlook.com">Parhatjn@outlook.com</a></p>
+    </footer>
+</body>
+</html>
+

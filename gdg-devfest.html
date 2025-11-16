@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDG & DevFest 介绍 - Chrome DevTools MCP Workshop</title>
+    <style>
+        /* 这是整个网页的基础样式设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #202124;
+            background-color: #ffffff;
+        }
+
+        /* 顶部导航栏的样式 */
+        header {
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 500;
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #5f6368;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4285f4;
+        }
+
+        /* 主要内容区域 */
+        .content {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            font-size: 48px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* 页面顶部横幅 */
+        .page-header-banner {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(rgba(66,133,244,0.85), rgba(52,168,83,0.85)),
+                        url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 60px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .page-header-banner h1 {
+            color: white;
+            font-size: 56px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Google 彩色文字效果 */
+        .google-colors {
+            background: linear-gradient(90deg, 
+                #4285f4 0%, 
+                #ea4335 25%, 
+                #fbbc04 50%, 
+                #34a853 75%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 副标题 */
+        .page-subtitle {
+            font-size: 20px;
+            color: #5f6368;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        /* 内容区块 */
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section h2 {
+            font-size: 32px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4285f4;
+        }
+
+        .section p {
+            font-size: 18px;
+            color: #5f6368;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* 特色框 */
+        .highlight-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4285f4;
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 特色框背景装饰 */
+        .highlight-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(66,133,244,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .highlight-box h3 {
+            font-size: 24px;
+            color: #202124;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .highlight-box p {
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 列表样式 */
+        ul {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            font-size: 18px;
+            color: #5f6368;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        /* 彩色标签 */
+        .tag {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tag-blue {
+            background-color: #e8f0fe;
+            color: #1967d2;
+        }
+
+        .tag-red {
+            background-color: #fce8e6;
+            color: #d93025;
+        }
+
+        .tag-yellow {
+            background-color: #fef7e0;
+            color: #f9ab00;
+        }
+
+        .tag-green {
+            background-color: #e6f4ea;
+            color: #137333;
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: #f8f9fa;
+            padding: 40px;
+            text-align: center;
+            color: #5f6368;
+            margin-top: 80px;
+        }
+
+        footer a {
+            color: #4285f4;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            /* 导航栏适配 */
+            nav {
+                flex-direction: column;
+                padding: 15px 20px;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            /* 内容区域适配 */
+            .content {
+                margin: 40px auto;
+                padding: 0 20px;
+            }
+
+            /* 标题适配 */
+            .page-title {
+                font-size: 28px;
+                line-height: 1.3;
+            }
+
+            .page-subtitle {
+                font-size: 16px;
+            }
+
+            /* 区块适配 */
+            .section h2 {
+                font-size: 24px;
+            }
+
+            .section p {
+                font-size: 16px;
+            }
+
+            /* 列表适配 */
+            ul {
+                padding-left: 25px;
+            }
+
+            li {
+                font-size: 16px;
+            }
+
+            /* 特色框适配 */
+            .highlight-box {
+                padding: 20px;
+            }
+
+            .highlight-box h3 {
+                font-size: 20px;
+            }
+
+            /* 标签适配 */
+            .tag {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            /* 页面横幅适配 */
+            .page-header-banner {
+                height: 200px;
+                border-radius: 0;
+            }
+
+            .page-header-banner h1 {
+                font-size: 32px;
+            }
+
+            /* 页脚适配 */
+            footer {
+                padding: 30px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header>
+        <nav>
+            <a href="index.html" class="logo">DevFest Workshop</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="gdg-devfest.html">GDG & DevFest</a></li>
+                <li><a href="devtools-mcp.html">DevTools MCP</a></li>
+                <li><a href="about-me.html">关于我</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 页面横幅 -->
+    <div class="page-header-banner">
+        <h1><span class="google-colors">GDG & DevFest</span></h1>
+    </div>
+
+    <!-- 主要内容 -->
+    <main class="content">
+        <p class="page-subtitle">连接全球开发者的技术社区</p>
+
+        <!-- 什么是 GDG -->
+        <section class="section">
+            <h2>什么是 GDG？</h2>
+            <p>
+                <strong>GDG（Google Developer Groups）</strong>是 Google 官方支持的全球开发者社区。
+                GDG 是一个开放的社区，欢迎所有对 Google 技术和开发感兴趣的人加入。
+            </p>
+            <p>
+                GDG 社区遍布全球各地，每个城市都有自己的本地社区。社区成员定期举办技术分享会、
+                工作坊、黑客马拉松等活动，帮助开发者学习新技术、分享经验、建立人脉。
+            </p>
+
+            <div class="highlight-box">
+                <h3>🌍 GDG 的使命</h3>
+                <p><strong>学习：</strong>通过活动和资源学习最新的 Google 技术</p>
+                <p><strong>分享：</strong>与其他开发者分享知识和经验</p>
+                <p><strong>连接：</strong>建立本地和全球的开发者网络</p>
+                <p><strong>成长：</strong>在技术和职业发展上不断进步</p>
+            </div>
+        </section>
+
+        <!-- 什么是 DevFest -->
+        <section class="section">
+            <h2>什么是 DevFest？</h2>
+            <p>
+                <strong>DevFest（Developer Festival）</strong>是 GDG 社区每年举办的最大规模技术节日。
+                通常在每年的第四季度举行，是全球开发者的年度盛会。
+            </p>
+            <p>
+                DevFest 不仅仅是一场技术会议，更是一个庆祝开发者文化、分享创新想法、
+                探索前沿技术的节日。活动内容包括技术演讲、实践工作坊、产品展示、社交活动等。
+            </p>
+
+            <div style="margin: 30px 0;">
+                <span class="tag tag-blue">技术演讲</span>
+                <span class="tag tag-red">动手工作坊</span>
+                <span class="tag tag-yellow">产品展示</span>
+                <span class="tag tag-green">社区交流</span>
+            </div>
+        </section>
+
+        <!-- DevFest 的特色 -->
+        <section class="section">
+            <h2>DevFest 的特色</h2>
+            <ul>
+                <li>
+                    <strong>🎓 多样化的内容：</strong>
+                    涵盖 Web 开发、移动开发、云计算、AI/ML、IoT 等多个技术领域
+                </li>
+                <li>
+                    <strong>👥 本地化体验：</strong>
+                    每个城市的 DevFest 都有自己的特色，反映当地开发者社区的需求和兴趣
+                </li>
+                <li>
+                    <strong>🤝 开放包容：</strong>
+                    欢迎所有技术水平的开发者，从初学者到资深专家
+                </li>
+                <li>
+                    <strong>🌟 前沿技术：</strong>
+                    了解 Google 最新的技术和产品，如 Android、Flutter、Firebase、TensorFlow 等
+                </li>
+                <li>
+                    <strong>💡 实践导向：</strong>
+                    不仅有理论讲解，更有动手实践的工作坊，让你真正掌握新技术
+                </li>
+            </ul>
+        </section>
+
+        <!-- 为什么参加 DevFest -->
+        <section class="section">
+            <h2>为什么要参加 DevFest？</h2>
+            
+            <div class="highlight-box">
+                <h3>🚀 对于开发者</h3>
+                <p>
+                    <strong>学习最新技术：</strong>第一时间了解 Google 的最新技术和工具<br>
+                    <strong>提升技能：</strong>通过工作坊和实践项目提升实战能力<br>
+                    <strong>建立人脉：</strong>认识志同道合的开发者，扩展职业网络<br>
+                    <strong>获得灵感：</strong>听取行业专家的分享，激发创新思维
+                </p>
+            </div>
+
+            <p style="margin-top: 30px;">
+                DevFest 是一个充满活力和创造力的活动，无论你是学生、初级开发者还是资深工程师，
+                都能在这里找到适合自己的内容，收获满满的知识和友谊。
+            </p>
+        </section>
+
+        <!-- 本次 Workshop -->
+        <section class="section">
+            <h2>本次 DevFest Workshop</h2>
+            <p>
+                本次 Workshop 聚焦于 <strong>Chrome DevTools MCP Server</strong>，
+                这是一个将 AI 助手与浏览器开发工具结合的创新项目。
+            </p>
+            <p>
+                通过这个 Workshop，参与者不仅学习了如何使用这个强大的工具，
+                还深入理解了 AI 如何改变我们的开发方式，以及如何将 AI 融入日常的开发流程中。
+            </p>
+            <p style="text-align: center; margin-top: 40px;">
+                <a href="devtools-mcp.html" style="color: #4285f4; text-decoration: none; font-size: 18px; font-weight: 500;">
+                    → 了解更多关于 DevTools MCP
+                </a>
+            </p>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2024 Google DevFest Workshop | 讲师：Parhat</p>
+        <p>联系方式：<a href="mailto:Parhatjn@outlook.com">Parhatjn@outlook.com</a></p>
+    </footer>
+</body>
+</html>
+
